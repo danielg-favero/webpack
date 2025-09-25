@@ -1,0 +1,28 @@
+.ui-heading {
+  font-size: 2.5rem; /* Tamanho grande */
+  font-weight: 700; /* Negrito */
+  color: #1e3a8a; /* Azul escuro */
+  text-align: center;
+  margin: 20px 0;
+  letter-spacing: -1px;
+  line-height: 1.2;
+
+  /* Efeito visual */
+  background: linear-gradient(90deg, #4f46e5, #06b6d4);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+
+  /* Pequena animação */
+  animation: fadeIn 1s ease forwards;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
