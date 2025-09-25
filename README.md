@@ -544,7 +544,104 @@ module.exports = {
 npm run build
 ```
 
-
 ## Modes
 
 É a forma que o `webpack` pode rodar, como por exemplo: modo de desenvolvimento ou produção.
+
+### Development
+
+Este modo não é otimizado, ou seja, ele não minifica arquivos.
+
+### Production
+
+Diferente do modo `development`, esse modo minifica arquivos por default. É o modo indicado para fazer deploys.
+
+### Separando ambientes
+
+1. Criar um arquivo `webpack.config.dev.js` para ambiente de desenvolvimento
+
+```js
+const path = require('path')
+
+const TerserPlugin = require('terser-webpack-plugin')
+
+module.exports = {
+    entry: './src/index.js',
+    output: {
+        filename: 'dist.js',
+        path: path.resolve(__dirname, 'dist')
+    },
+    mode: 'development',
+    plugins: [
+        new TerserPlugin()
+    ]
+}
+```
+
+2. Criar um arquivo `webpack.config.prod.js` para ambiente de produção
+
+```js
+const path = require('path')
+
+module.exports = {
+    entry: './src/index.js',
+    output: {
+        filename: 'dist.js',
+        path: path.resolve(__dirname, 'dist')
+    },
+    mode: 'production',
+}
+```
+
+3. Alterar os scripts no `package.json`
+
+```json
+"scripts": {
+    "build": "webpack",
+    "dev": "webpack --config webpack.config.dev.js",
+    "prod": "webpack --config webpack.config.prod.js"
+},
+```
+
+### Criando servidor de desenvolvimento
+
+1. Instalar o servidor de dev do `webpack`
+
+```bash
+npm install --save-dev webpack-dev-server
+```
+
+2. Alterar o arquivo `webpack.config.dev.js`
+
+```js
+const HtmlWebpackPlugin = require('html-webpack-plugin')
+
+module.exports = {
+    // ...
+    devServer: {
+        static: {
+            directory: path.join(__dirname, 'dist'),
+        },
+        port: 3000,
+        open: true,
+        hot: true,
+        historyApiFallback: true,
+    },
+    // ...
+    plugins: [
+        // ...
+        new HtmlWebpackPlugin({
+            filename: 'index.html',
+            title: 'Modes'
+        })
+        // ...
+    ]
+    // ...
+}
+```
+
+3. Alterar o script `dev` dentro de `package.json`
+
+```json
+"dev": "webpack serve --config webpack.config.dev.js",
+```
