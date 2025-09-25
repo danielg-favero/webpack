@@ -1,0 +1,30 @@
+.ui-button {
+  background-color: #4f46e5; /* Roxo */
+  color: #ffffff; /* Texto branco */
+  font-size: 16px;
+  font-weight: 600;
+  padding: 12px 20px;
+  border: none;
+  border-radius: 8px; /* Cantos arredondados */
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+.ui-button:hover {
+  background-color: #4338ca; /* Roxo mais escuro */
+  transform: translateY(-2px); /* Sobe um pouquinho */
+  box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+}
+
+.ui-button:active {
+  background-color: #3730a3;
+  transform: translateY(0); /* Volta ao normal */
+  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.2);
+}
+
+.ui-button:disabled {
+  background-color: #a5b4fc;
+  cursor: not-allowed;
+  opacity: 0.7;
+}

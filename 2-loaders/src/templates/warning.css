@@ -1,0 +1,20 @@
+.warning {
+    background-color: #fef3c7; /* Amarelo claro */
+    color: #92400e; /* Marrom escuro */
+    border: 1px solid #f59e0b; /* Amarelo mais forte */
+    padding: 12px 16px;
+    border-radius: 8px;
+    font-size: 16px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    max-width: 400px;
+    margin: 20px auto;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+}
+
+.warning::before {
+    content: "⚠️";
+    font-size: 20px;
+}
