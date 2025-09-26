@@ -1,0 +1,27 @@
+@font-face {
+    font-family: 'Roboto';
+    font-weight: 400;
+    src: url('../../asset/Roboto-Regular.ttf');
+}
+
+@font-face {
+    font-family: 'Roboto';
+    font-weight: 300;
+    src: url('../../asset/Roboto-Light.ttf');
+}
+
+@font-face {
+    font-family: 'Roboto';
+    font-weight: 700;
+    src: url('../../asset/Roboto-Bold.ttf');
+}
+
+h1 {
+    font-family: 'Roboto';
+    font-weight: 700;
+}
+
+p {
+    font-family: 'Roboto';
+    font-weight: 400;
+}
