@@ -645,3 +645,220 @@ module.exports = {
 ```json
 "dev": "webpack serve --config webpack.config.dev.js",
 ```
+
+## Integrações
+
+É possível integrar o `webpack` com diversos pacotes.
+
+### JQuery
+
+Como o `jquery` é uma lib de javascript puro, nenhuma configuração a mais é necessária para realizar o build desse pacote.
+
+### Fontes externas
+
+O `webpack v5` carrega fontes automaticamente.
+
+1. Baixar fontes nos arquivos desejados e adicionar elas em uma pasta `asset`
+
+```
+📁 asset
+└── 📝 Roboto-Bold.ttf
+└── 📝 Roboto-Light.ttf
+└── 📝 Roboto-Regular.ttf
+```
+
+2. Criar um arquivo css para carregar essas fontes:
+
+```css
+@font-face {
+    font-family: 'Roboto';
+    font-weight: 400;
+    src: url('<caminho-para-fonte>/<fonte>.ttf');
+}
+```
+
+3. Executar o build
+
+```bash
+npm run build
+```
+
+### Ícones do Font Awesome
+
+1. instalar os pacotes do `font-awesome`
+
+```bash
+npm install --save-dev @fortawesome/fontawesome-svg-core @fortawesome/free-brands-svg-icons @fortawesome/free-regular-svg-icons @fortawesome/free-solid-svg-icons
+```
+
+2. Adicionar o ícone no arquivo `.js`
+
+```js
+import { library, dom } from '@fortawesome/fontawesome-svg-core'
+import { faGithub } from '@fortawesome/free-brands-svg-icons'
+
+library.add(faGithub)
+dom.watch()
+```
+
+3. Adicionar o ícone no arquivo `index.html`
+
+```html
+<h1>Github <i class="fa-brands fa-github"></i></h1>
+```
+
+### Bootstrap
+
+1. instalar os pacotes do `bootstrap`.
+
+```bash
+npm install bootstrap jquery popper.js @popperjs/core
+```
+
+2. Adicionar os estilos do `bootstrap` em um arquivo `.scss`
+
+```scss
+@import "~bootstrap/scss/bootstrap"
+```
+
+3. Importar o bootstrap no arquivo `.js`
+
+```js
+import 'bootstrap'
+import './styles/bootstrap.css'
+```
+
+4. Alterar o `.html` para testar o `bootstrap`
+
+```html
+<!-- Classes do bootstrap -->
+<div class="alert alert-primary" role="alert">
+    Isso é um alerta
+</div>
+```
+
+5. Adicionar o `sass-loader` no arquivo `webpack.config.js`
+
+6. Executar o build
+
+```bash
+npm run build
+```
+
+### React
+
+React é um pacote mais complicado de integrar com o `webpack`
+
+1. Instalar as dependências necessário para o `react`
+
+```bash
+npm install react react-dom
+```
+
+2. Instalar as dependências do `babel`
+
+```bash
+npm install @babel/core @babel/plugin-proposal-class-properties @babel/preset-env @babel/preset-react babel-loader
+```
+
+3. Criar um arquivo `.babelrc` na raiz do projeto
+
+```json
+{
+    "presets": [
+        [
+            "@babel/preset-env", {
+                "modules": false,
+                "targets": {
+                    "browsers": [
+                        "last 2 Chrome versions",
+                        "last 2 Firefox versions",
+                        "last 2 Safari versions",
+                        "last 2 iOS versions",
+                        "last 1 Android versions",
+                        "last 1 ChromeAndroid versions",
+                        "ie 11"
+                    ]
+                }
+            }
+        ],
+        "@babel/preset-react"
+    ],
+    "plugins": ["@babel/plugin-proposal-class-properties"]
+}
+```
+
+4. Alterar o arquivo `webpack.config.js`
+
+```js
+const HtmlWebpackPlugin = require('html-webpack-plugin')
+
+module.exports = {
+    entry: './src/index.js',
+    output: {
+        filename: 'dist.js',
+        path: path.resolve(__dirname, 'dist')
+    },
+    devServer: {
+        historyApiFallback: true
+    }, 
+    plugins: [
+        new HtmlWebpackPlugin({
+            template: path.resolve(__dirname, 'public/index.html'),
+            filename: 'index.html'
+        })
+    ],
+    module: {
+        rules: [
+            {
+                test: /\.js$/,
+                use: 'babel-loader'
+            },
+            {
+                test: /\.css$/,
+                use: [
+                    'style-loader', 'css-loader'
+                ]
+            }
+        ]
+    },
+    mode: 'development'
+}
+```
+
+5. O arquivo `public/index.html` é o entry point do `react`, então é preciso alterar ele
+
+```html
+<body>
+    <div id="root"></div>
+    <script src="dist.js"></script>
+</body>
+```
+
+6. Criar o componente `App` em `src/app.js` que é componente principal da aplicação
+
+```js
+import React from 'react'
+
+export default function App() {
+    return <h1>React App</h1>
+}
+```
+
+7. Alterar o arquivo `src/index.js`
+
+```js
+import React from 'react'
+import { createRoot } from 'react-dom/client'
+
+import App from './app'
+
+const root = createRoot(document.getElementById('root'))
+root.render(<App />)
+```
+
+8. Executar o build
+
+```bash
+npm run build
+```
