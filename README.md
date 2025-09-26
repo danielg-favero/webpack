@@ -749,7 +749,7 @@ npm run build
 
 React é um pacote mais complicado de integrar com o `webpack`
 
-1. Instalar as dependências necessário para o `react`
+1. Instalar as dependências necessárias para o `react`
 
 ```bash
 npm install react react-dom
@@ -861,4 +861,263 @@ root.render(<App />)
 
 ```bash
 npm run build
+```
+
+### Vue
+
+Assim como o React, o Vue também é um pacote complicado de integrar com o `webpack`
+
+1. Instalar as dependências necessárias para o `vue`
+
+```bash
+npm install --save-dev core-js vue vue-router vue-loader vue-template-compiler
+```
+
+2. Instalar as dependências do `babel`
+
+```bash
+npm install --save-dev @babel/core @babel/preset-env babel-loader autoprefixer clean-webpack-plugin html-webpack-plugin mini-css-extract-plugin
+```
+
+3. Criar um arquivo `.babelrc` na raiz do projeto
+
+```json
+{
+    "presets": [
+        [
+            "@babel/preset-env",
+            {
+                "useBuildIns": "usage",
+                "corejs": 3
+            }
+        ]
+    ]
+}
+```
+
+4. Alterar o arquivo `webpack.config.js`
+
+```js
+const { VueLoaderPlugin } = require('vue-loader')
+const HtmlWebpackPlugin = require('html-webpack-plugin')
+const MiniCSSExtractPlugin = require('mini-css-extract-plugin')
+
+module.exports = {
+    entry: './src/index.js',
+    output: {
+        filename: 'dist.js',
+        path: path.resolve(__dirname, 'dist')
+    },
+    devServer: {
+        historyApiFallback: true
+    }, 
+    plugins: [
+        new VueLoaderPlugin(),
+        new MiniCSSExtractPlugin({}),
+        new HtmlWebpackPlugin({
+            template: path.resolve(__dirname, 'public/index.html'),
+            filename: 'index.html'
+        })
+    ],
+    // Configuração específica do vue
+    resolve: {
+        alias: {
+            'Vue': 'vue/dist/vue.runtime.esm.js'
+        },
+        extensions: ['.*', '.js', '.vue', '.json']
+    },
+    module: {   
+        rules: [
+            {
+                test: /\.js$/,
+                exclude: /node_modules/,
+                use: 'babel-loader'
+            },
+            {
+                test: /\.vue$/,
+                use: 'vue-loader'
+            },
+            {
+                test: /\.css$/,
+                use: [
+                    'style-loader', 'css-loader'
+                ]
+            }
+        ]
+    },
+    mode: 'development'
+}
+```
+
+5. O arquivo `public/index.html` é o entry point do `vue`, então é preciso alterar ele
+
+```html
+<body>
+    <div id="app"></div>
+</body>
+```
+
+6. Criar o componente `App` em `src/app.vue` que é componente principal da aplicação
+
+```vue
+<template>
+    <div id="app">
+        App Vue
+    </div>
+</template>
+```
+
+7. Alterar o arquivo `src/index.js`
+
+```js
+import { createApp } from 'vue'
+
+import App from './app.vue'
+import router from './router'
+
+createApp(App).use(router).mount('#app')
+```
+
+8. Executar o build
+
+```bash
+npm run build
+```
+
+### Typescript
+
+1. Instalar as dependências do `typescript`
+
+```bash
+npm install --save-dev typescript ts-loader
+```
+
+2. Criar um arquivo `tsconfig.json` na raiz do projeto
+
+```json
+{
+    "compilerOptions": {
+        "outDir": "./dist",
+        "noImplicitAny": true,
+        "module": "es6",
+        "target": "es5",
+        "jsx": "react",
+        "allowJs": true
+    }
+}
+```
+
+3. Atualizar o arquivo `webpack.config.js`
+
+```js
+module.exports = {
+    entry: './src/index.ts',
+    output: {
+        filename: 'dist.js',
+        path: path.resolve(__dirname, 'dist')
+    },
+    module: {
+        rules: [
+            {
+                test: /\.tsx?$/,
+                use: 'ts-loader',
+                exclude: /node_modules/
+            }
+        ]
+    },
+    resolve: {
+        extensions: ['.tsx', '.ts', '.js']
+    },
+    mode: 'development'
+}
+```
+
+4. Executar o build
+
+```bash
+npm run build
+```
+
+### Express
+
+1. Instalar as dependências do `express`
+
+```bash
+npm install express
+npm install --save-dev @types/express
+```
+
+2. Instalar as dependências do `typescript`
+
+```bash
+npm install --save-dev typescript ts-loader
+```
+
+3. Criar um arquivo `tsconfig.json` na raiz do projeto
+
+```json
+{
+    "compilerOptions": {
+        "sourceMap": true
+    }
+}
+```
+
+4. Atualizar o arquivo `webpack.config.js`
+
+```js
+module.exports = {
+    entry: './src/index.ts',
+    output: {
+        filename: 'dist.js',
+        path: path.resolve(__dirname, 'dist')
+    },
+    target: 'node',
+    module: {
+        rules: [
+            {
+                test: /\.tsx?$/,
+                use: 'ts-loader',
+                exclude: /node_modules/
+            }
+        ]
+    },
+    resolve: {
+        extensions: ['.tsx', '.ts', '.js']
+    },
+    mode: 'development'
+}
+```
+
+5. Criar o arquivo `src/index.ts`
+
+```ts
+import * as express from "express";
+import { Request, Response } from "express";
+
+const app = express();
+
+const PORT = 3000;
+
+app.get("/", (req: Request, res: Response) => {
+  res.send({
+    message: "Hello World",
+  });
+});
+
+app.listen(PORT, () => {
+  console.log("Server started at port: " + PORT);
+});
+```
+
+6. Criar um script `start` em `package.json`
+
+```json
+"start": "node dist/dist.js"
+```
+
+7. Iniciar servidor
+
+```bash
+npm run start
 ```
