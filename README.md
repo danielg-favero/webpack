@@ -1121,3 +1121,147 @@ app.listen(PORT, () => {
 ```bash
 npm run start
 ```
+
+## Recursos Avançados do Webpack
+
+### Shimming
+
+É uma forma de *não utilizar variáveis globais de módulos* no código, ex: `$` do `JQuery`. Esse recurso é uma boa prática do `webpack`.
+
+1. Atualizar o arquivo `webpack.config.js`
+
+```js
+const webpack = require('webpack')
+
+module.exports = {
+    entry: './src/index.js',
+    output: {
+        filename: 'dist.js',
+        path: path.resolve(__dirname, 'dist')
+    },
+    plugins: [
+        // _ será carregado como variável global do 'lodash'
+        new webpack.ProvidePlugin({
+            _: 'lodash'
+        })
+    ]
+}
+```
+
+### Melhorando performance do build
+
+Existem diversos fatores que podem melhorar o build de um projeto
+
+- Inserir um `path` para limitar quais pastas que os `loaders` vão conferir
+    ```js
+    // ...
+    module: {
+        rules: [
+            // ...
+            {
+                test: /\.js$/,
+                loader: 'babel-loader',
+
+                // Vai usar o babel-loader apeans na pasta `src`
+                include: path.resolve(__dirname, 'src')
+            }
+            // ...
+        ]
+    },
+    // ...
+    ```
+- Utilizar o mínimo de plugins possível
+- Utilizar o servidor do webpack (`webpack-dev-server`), pois compila na memório, não no disco
+- Criar um `chunk` em `runtime` dentro de `optimization` (`runtimeChunk`)
+    ```js
+    module.exports = {
+        // ...
+        output: {
+            filename: '[name].js',
+            path: path.resolve(__dirname, 'dist')
+        },
+        // ...
+        plugins: [
+            new HtmlWebpackPlugin({
+                title: 'Recursos Avançados Webpack'
+            })
+        ],
+        // ...
+        optimization: {
+            runtimeChunk: true
+        }
+    }
+    ```
+
+### HMR (Hot Module Replacement)
+
+Recurso do `webpack-dev-server` que recarrega as funcionalidades de arquivos alterados sem precisar gerar o build novamente.
+
+```js
+module.exports = {
+    // ...
+    devServer: {
+        static: {
+            directory: path.join(__dirname, 'dist'),
+        },
+        historyApiFallback: true,
+        hot: true,
+        port: 3000,
+        open: true,
+    },
+    // ...
+}
+```
+
+### Code Splitting
+
+Podemos dividir os arquivos em diferentes funcionalidades, para isso é preciso informar diversos `entries`.
+
+```js
+module.exports = {
+    entry: {
+        index: {
+            import: './src/index.js',
+            dependOn: 'shared'
+        },
+        teste: {
+            import: './src/teste.js',
+            dependOn: 'shared'
+        },
+        // Informando dependências compartilhadas para evitar duplicação de código em arquivos separados
+        shared: 'lodash'
+    },
+    // ...
+}
+```
+
+### Analisar bundle
+
+1. Rodar o comando:
+
+```bash
+npx webpack --profile --json=bundle.json
+```
+
+2. Fazer upload no website [Webpack Chart](https://alexkuz.github.io/webpack-chart/)
+
+### Lazy Load
+
+Carregar componentes apenas quando ele precisa ser utilizado, otimizando assim o carregamente de uma página. Ex: chamar uma função apenas quando ela é requisitada
+
+```js
+function createButton() {
+    const btn = document.createElement('button')
+    btn.innerText = 'Botão'
+    
+    document.querySelector('body').appendChild(btn)
+    
+    // A importação do arquivo ocorre após o clique do botão
+    btn.onclick = e => import('./lazy').then(module => {
+        const lazy = module.default
+        lazy()
+    })
+}
+
+createButton()
+```
