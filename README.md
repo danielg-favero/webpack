@@ -2,6 +2,52 @@
 
 Repositório de estudos do `Webpack` para aplicações javascript.
 
+# 📑 Sumário
+
+1. [O que é o Webpack?](#o-que-é-o-webpack)  
+   - [Compatibilidade](#compatibilidade)  
+2. [Iniciando o Webpack](#iniciando-o-webpack)  
+3. [Configurações básicas](#configurações-básicas-do-webpack)  
+4. [Entradas (Entry Point)](#entradas-entry-ou-entry-point)  
+5. [Saída (Output)](#saída-output)  
+6. [Loaders](#loaders)  
+   - [CSS Loader](#css-loader)  
+   - [SASS Loader](#sass-loader)  
+   - [Image Loader](#image-loader)  
+   - [Loader ES6+ (Babel)](#loader-de-funcionalidades-es6)  
+   - [HTML Loader](#loader-html)  
+   - [Loader de arquivos de texto](#loader-de-arquivos-de-texto)  
+   - [Loader de JSON](#loader-de-json)  
+7. [Plugins](#plugins)  
+   - [Extrair CSS (MiniCSSExtractPlugin)](#extrair-css-para-arquivos-separados)  
+   - [Minificar JS (TerserPlugin)](#minificar-arquivos-js)  
+   - [Constantes Globais (DefinePlugin)](#constantes-globais)  
+   - [Ler arquivos .env (DotenvPlugin)](#ler-arquivos-env)  
+   - [Gerar HTML (HtmlWebpackPlugin)](#gerar-arquivo-html)  
+   - [Resolvendo problemas de cache](#resolvendo-problemas-de-cache)  
+8. [Modes](#modes)  
+   - [Development](#development)  
+   - [Production](#production)  
+   - [Separando ambientes](#separando-ambientes)  
+   - [Servidor de desenvolvimento](#criando-servidor-de-desenvolvimento)  
+9. [Integrações](#integrações)  
+   - [JQuery](#jquery)  
+   - [Fontes externas](#fontes-externas)  
+   - [Font Awesome](#ícones-do-font-awesome)  
+   - [Bootstrap](#bootstrap)  
+   - [React](#react)  
+   - [Vue](#vue)  
+   - [Typescript](#typescript)  
+   - [Express](#express)  
+10. [Recursos Avançados](#recursos-avançados-do-webpack)  
+    - [Shimming](#shimming)  
+    - [Melhorando performance](#melhorando-performance-do-build)  
+    - [HMR (Hot Module Replacement)](#hmr-hot-module-replacement)  
+    - [Code Splitting](#code-splitting)  
+    - [Analisar bundle](#analisar-bundle)  
+    - [Lazy Load](#lazy-load)  
+11. [Module Federation](#module-federation)  
+
 ## O que é o Webpack?
 
 É um *module bundler* (empacotador de módulos) que recebe entradas (arquivos / entries) e transforma eles em uma saída (*output*) que condensa esses entradas. 
