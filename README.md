@@ -1391,3 +1391,9 @@ new ModuleFederationPlugin({
 ```
 
 7. Atualizar os componentes do app consumidor
+
+```js
+const App1Page = React.lazy(() => import("App1/App1Page"))
+const App2Page = React.lazy(() => import("App2/App2Page"))
+// ...
+```
