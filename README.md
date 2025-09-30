@@ -1265,3 +1265,129 @@ function createButton() {
 
 createButton()
 ```
+
+## Module Federation
+
+É uma funcionalidade do `webpack` para criar múltiplas aplicações em um projeto, com ele é possível desenvolver várias aplicações diferentes que são coordenadas por um único build.
+
+Com ele é possível simular uma arquitetura de `Micro Frontend`
+
+1. Criar aplicações separadas
+
+```
+📦 packages
+ ┣ 📂 app_1
+ ┣ 📂 app_2
+ ┗ 📂 app_3
+
+```
+
+2. Configurar o `Module Federation` para cada app
+
+```js
+const HtmlWebpackPlugin = require('html-webpack-plugin')
+const { ModuleFederationPlugin } = require('webpack').container
+
+module.exports = {
+    entry: './src/index.js',
+    output: {
+        filename: '[name].js',
+        path: path.resolve(__dirname, './dist'),
+        publicPath: 'http://localhost:9001/'
+    },
+    devServer: {
+        static: {
+            directory : path.resolve(__dirname, './dist'),
+        },
+        devMiddleware: {
+            index: false,
+        },
+        port: 9001,
+        open: true,
+        historyApiFallback: {
+            index: 'index.html'
+        }
+    },
+    resolve: {
+        extensions: [".jsx", ".js", ".json"]
+    },
+    module: {
+        rules: [
+            {
+                test: /\.jsx?$/,
+                loader: require.resolve("babel-loader"),
+                options: {
+                    presets: [
+                        require.resolve("@babel/preset-react")
+                    ]
+                }
+            },
+            {
+                test: /\.css$/,
+                use: [
+                    'style-loader', 'css-loader'
+                ]
+            }
+        ]
+    },
+    plugins: [
+        new HtmlWebpackPlugin({
+            filename: 'index.html',
+            template: './public/index.html',
+            title: 'App'
+        })
+    ]
+}
+```
+
+3. Como boa prática, o `webpack` recomenda criar um arquivo `bootstrap.js` que inicia o app React.
+
+```js
+import React from 'react'
+import { createRoot } from 'react-dom/client'
+
+import App from './App'
+
+const root = createRoot(document.getElementById('root'))
+root.render(<App />)
+```
+
+4. Criar um arquivo `index.js` que importa o arquivo `bootstrap.js`
+
+```js
+import('./bootstrap')
+```
+
+5. Fazer o mesmo procedimento para os demais apps
+
+6. Configurar o `Module Federation`. Nesse cenário, os apps são expostos enquanto um único app consome todos eles
+
+6.1 Para arquivos expostos:
+
+```js
+new ModuleFederationPlugin({
+    name: 'App1',
+
+    // Esse arquivo que será consumido pelo app consumidor
+    filename: 'remoteEntry.js',
+    exposes: {
+        './App1Page': './src/component.js'
+    }
+})
+```
+
+6.2 Para o app consumidor:
+
+```js
+new ModuleFederationPlugin({
+    name: 'App',
+    // Consumindo arquivos expostos
+    remotes: {
+        App1: 'App1@http://localhost:9002/remoteEntry.js',
+        App2: 'App2@http://localhost:9003/remoteEntry.js',
+        // ...
+    }
+})
+```
+
+7. Atualizar os componentes do app consumidor
